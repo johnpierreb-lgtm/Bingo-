@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Día 9 - Bingo Navideño La Valeta</title>
+<title>Día 9 - Bingo Navideño La Valeta [TEST]</title>
 <style>
 *{box-sizing:border-box;font-family:'Segoe UI',sans-serif}
 body{margin:0;background:#0F1E3D;color:#fff;display:flex;justify-content:center;padding:15px;overflow-x:hidden;position:relative}
@@ -21,6 +21,7 @@ input,select{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;fo
 .btn-green{background:#1E7A4C;color:#fff}
 .btn:disabled{background:#ccc;cursor:not-allowed}
 .countdown{background:#1E7A4C;color:#fff;text-align:center;padding:10px;font-weight:800;font-size:14px}
+.test-banner{background:#FFD700;color:#000;text-align:center;padding:8px;font-weight:800;font-size:13px}
 .leader{padding:12px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
 .leader b{color:#C1272D}
 .leader.top1{background:#FFF0F0;border:2px solid #C1272D;border-radius:12px;margin-bottom:8px}
@@ -44,12 +45,13 @@ input,select{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;fo
 <body>
 <div id="nieve"></div>
 <div class="game">
+  <div class="test-banner">🧪 MODO TEST - DÍA 9 BINGO - Para probar</div>
   <div class="header">
     <div style="font-size:32px">🎄🎅</div>
     <h1>🎄 DÍA 9 - <span>CHRISTMAS BINGO</span> 🎄</h1>
     <p>❄️ La Valeta • Solo 9 de Diciembre - Hasta las 11:59 PM ❄️</p>
   </div>
-  <div class="countdown" id="countdown">Cargando...</div>
+  <div class="countdown" id="countdown">🧪 MODO TEST - Abierto para probar</div>
 
   <div class="screen active" id="s1">
     <div id="bloqueoHora" style="display:none;text-align:center">
@@ -102,10 +104,13 @@ input,select{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;fo
 </div>
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
-const MODO_TEST = false;
+// ⚠️ MODO TEST = true para probar hoy. Cuando sea el día real, cámbialo a false
+const MODO_TEST = true;
+
 async function enviarASheet(payload){
   try{
-    const url = SCRIPT_URL + '?tipoConcurso=' + encodeURIComponent(payload.tipoConcurso) + '&concurso=dia9&nombre=' + encodeURIComponent(payload.nombre) + '&puntaje=' + encodeURIComponent(payload.puntaje) + '&fecha=' + encodeURIComponent(payload.fecha) + '&t=' + Date.now();
+    // CORREGIDO: ahora sí manda concurso=dia9 para que NO se guarde en Día 8
+    const url = SCRIPT_URL + '?tipoConcurso=' + encodeURIComponent(payload.tipoConcurso) + '&concurso=dia9&nombre=' + encodeURIComponent(payload.nombre) + '&puntaje=' + encodeURIComponent(payload.puntaje) + '&guess=' + encodeURIComponent(payload.guess || "") + '&fecha=' + encodeURIComponent(payload.fecha) + '&t=' + Date.now();
     fetch(url, {mode:'no-cors', keepalive:true}).catch(()=>{});
   }catch(e){}
 }
@@ -133,8 +138,6 @@ const MOMENTOS = [
   "Someone laughs out loud","Someone says “give me one minute”","Someone mentions a family dinner","Someone uses a Christmas emoji",
   "Someone says “this year flew by”","Someone mentions shopping","A pet appears on camera","Someone mentions end-of-year reports"
 ];
-// Cartillas 01-30 del PDF, en orden: [arriba-izq, arriba-cen, arriba-der, medio-izq, medio-der, abajo-izq, abajo-cen, abajo-der]
-// Números = índice+1 en MOMENTOS. Ej: 18 = "give me one minute"
 const CARTILLAS = {
   1:[18,11,4,8,14,17,22,24],
   2:[4,1,11,10,15,24,7,16],
@@ -200,29 +203,19 @@ document.getElementById('btnStart').onclick = async ()=>{
   if(estadoConcurso()!=='ABIERTO'){ alert('Solo se puede jugar el 9 de Diciembre'); return; }
   nombre = document.getElementById('nombre').value.trim();
   if(nombre.length<3){ document.getElementById('msg1').textContent='Escribe tu nombre completo'; return; }
-
-  // Si ya estaba jugando en este celular, recuperar su cartilla
   if(cargarLocal() && nombre.toLowerCase() === (JSON.parse(localStorage.getItem('dia9_progreso')||'{}').nombre||'').toLowerCase()){
     mostrarCartilla();
     return;
   }
-
   document.getElementById('msg1').textContent='Verificando...';
-
-  // 1. Verificar si ya terminó en el Sheet
   try{
     const r = await fetch(SCRIPT_URL + '?concurso=dia9&check='+encodeURIComponent(nombre)+'&t='+Date.now());
     const d = await r.json();
-    if(d.existe){
-      // Si ya existe pero tiene progreso local, lo dejamos entrar
-      if(!cargarLocal()){
-        document.getElementById('msg1').textContent='❌ Este nombre ya participó.';
-        return;
-      }
+    if(d.existe && !cargarLocal()){
+      document.getElementById('msg1').textContent='❌ Este nombre ya participó.';
+      return;
     }
   }catch(e){}
-
-  // 2. ASIGNAR CARTILLA ALEATORIA SIN REPETIR - desde el Sheet
   document.getElementById('msg1').textContent='🎲 Asignando tu cartilla...';
   try{
     const rA = await fetch(SCRIPT_URL + '?action=asignar&concurso=dia9&nombre=' + encodeURIComponent(nombre) + '&t=' + Date.now());
@@ -239,7 +232,6 @@ document.getElementById('btnStart').onclick = async ()=>{
     document.getElementById('msg1').textContent='❌ Error asignando cartilla. Intenta de nuevo.';
     return;
   }
-
   marcados={}; pruebas={};
   localStorage.setItem('dia9_bloqueado', nombre);
   enviarASheet({tipoConcurso:'DIA9_INICIO', nombre:nombre + ' - Cartilla #' + numCartilla, puntaje:0, fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})});
@@ -257,7 +249,6 @@ function renderGrid(){
   const grid = document.getElementById('grid');
   grid.innerHTML='';
   const items = CARTILLAS[numCartilla];
-  // Construir 3x3: 0,1,2, 3,FREE,4, 5,6,7
   const orden = [items[0], items[1], items[2], items[3], 'FREE', items[4], items[5], items[6], items[7]];
   orden.forEach((item, idx)=>{
     const div = document.createElement('div');
@@ -301,7 +292,7 @@ document.getElementById('btnBingo').onclick = ()=>{
   const orden = CARTILLAS[numCartilla];
   Object.keys(marcados).forEach(k=>{ const idxMap=[orden[0],orden[1],orden[2],orden[3],'FREE',orden[4],orden[5],orden[6],orden[7]]; const it=idxMap[k]; if(it!=='FREE') txt += '• ' + MOMENTOS[it-1] + ' → ' + pruebas[k] + '\n'; });
   document.getElementById('proofFinal').textContent = txt;
-  enviarASheet({tipoConcurso:'DIA9_ACTUALIZAR', nombre:nombre + ' - Cartilla #' + numCartilla, puntaje:100, fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})});
+  enviarASheet({tipoConcurso:'DIA9_ACTUALIZAR', nombre:nombre + ' - Cartilla #' + numCartilla, puntaje:100, guess: txt, fecha:new Date().toLocaleString('es-PE',{timeZone:'America/Lima'})});
   localStorage.removeItem('dia9_progreso');
 };
 async function loadRanking(){
@@ -325,7 +316,6 @@ async function loadRanking(){
   }catch(e){}
 }
 loadRanking(); setInterval(loadRanking,15000);
-// Si ya estaba jugando, recuperar
 if(cargarLocal() && nombre && numCartilla){ mostrarCartilla(); }
 </script>
 </body>
