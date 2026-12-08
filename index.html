@@ -60,9 +60,9 @@ input,select{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;fo
   <div class="header">
     <div style="font-size:32px">🎄🎅</div>
     <h1>🎄 DÍA 9 - <span>CHRISTMAS BINGO</span> 🎄</h1>
-    <p>❄️ La Valeta • Solo 9 de Diciembre - Hasta las 11:59 PM ❄️</p>
+    <p>❄️ La Valeta • Solo 8 de Diciembre - Hasta las 11:59 PM ❄️</p>
   </div>
-  <div class="countdown" id="countdown">🧪 MODO TEST - Abierto para probar</div>
+  <div class="countdown" id="countdown">Cargando...</div>
 
   <div class="screen active" id="s1">
     <div id="bloqueoHora" style="display:none;text-align:center">
@@ -85,7 +85,7 @@ input,select{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;fo
         <p>⭐ <b>FREE:</b> El centro ya está marcado, solo te faltan 8.</p>
         <p>🎉 <b>BINGO:</b> Cuando completes las 8 casillas, dale a ¡BINGO! El host verificará tus pruebas en tu celular.</p>
         <p>🔒 <b>Solo 1 cartilla</b> por persona. No puedes cambiar de cartilla.</p>
-        <p>📅 <b>Solo 9 de Diciembre</b> hasta las 11:59 PM.</p>
+        <p>📅 <b>Solo 8 de Diciembre</b> hasta las 11:59 PM.</p>
       </div>
     </div>
     <div id="ranking" style="margin-top:20px">
@@ -138,7 +138,8 @@ input,select{width:100%;padding:14px;border-radius:12px;border:1px solid #ddd;fo
 
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3NA5GyFEE07CDHmwlel0sQdYGkfFtxWmKehVReSIkePjtx2My82hBicLw1ymbDzm6MA/exec";
-const MODO_TEST = true;
+// PARA PROBAR HOY 8 DIC: MODO_TEST en false y fecha en 8
+const MODO_TEST = false;
 async function enviarASheet(payload){
   try{
     const url = SCRIPT_URL + '?tipoConcurso=' + encodeURIComponent(payload.tipoConcurso) + '&concurso=dia9&nombre=' + encodeURIComponent(payload.nombre) + '&puntaje=' + encodeURIComponent(payload.puntaje) + '&guess=' + encodeURIComponent(payload.guess || "") + '&fecha=' + encodeURIComponent(payload.fecha) + '&t=' + Date.now();
@@ -184,16 +185,17 @@ function horaPeru(){ return new Date(new Date().toLocaleString('en-US',{timeZone
 function estadoConcurso(){
   if(MODO_TEST) return 'ABIERTO';
   const h = horaPeru();
-  if(h.getDate()===9 && h.getMonth()===11) return 'ABIERTO';
-  if(h < new Date(h.getFullYear(),11,9)) return 'NO_ABRE';
+  // CAMBIADO PARA PROBAR HOY: 8 de Diciembre
+  if(h.getDate()===8 && h.getMonth()===11) return 'ABIERTO';
+  if(h < new Date(h.getFullYear(),11,8)) return 'NO_ABRE';
   return 'CERRADO';
 }
 function actualizarCountdown(){
   const estado = estadoConcurso();
   const el = document.getElementById('countdown');
-  if(estado==='ABIERTO'){ el.textContent = MODO_TEST ? '🧪 MODO TEST - Abierto para probar' : '⏰ Cierra hoy 9 Dic a las 11:59 PM'; document.getElementById('formInicio').style.display='block'; document.getElementById('bloqueoHora').style.display='none'; }
-  else if(estado==='NO_ABRE'){ el.textContent='🔒 Abre el 9 de Diciembre'; document.getElementById('formInicio').style.display='none'; document.getElementById('bloqueoHora').style.display='block'; document.getElementById('tituloBloqueo').textContent='🔒 Aún no abre'; document.getElementById('textoBloqueo').textContent='El Bingo abre solo el 9 de Diciembre.'; }
-  else { el.textContent='⏰ BINGO CERRADO - 9 Dic 11:59 PM'; document.getElementById('formInicio').style.display='none'; document.getElementById('bloqueoHora').style.display='block'; document.getElementById('tituloBloqueo').textContent='⏰ ¡Bingo Terminado!'; document.getElementById('textoBloqueo').textContent='Estos son los ganadores:'; }
+  if(estado==='ABIERTO'){ el.textContent = '⏰ Cierra hoy 8 Dic a las 11:59 PM'; document.getElementById('formInicio').style.display='block'; document.getElementById('bloqueoHora').style.display='none'; }
+  else if(estado==='NO_ABRE'){ el.textContent='🔒 Abre el 8 de Diciembre'; document.getElementById('formInicio').style.display='none'; document.getElementById('bloqueoHora').style.display='block'; document.getElementById('tituloBloqueo').textContent='🔒 Aún no abre'; document.getElementById('textoBloqueo').textContent='El Bingo abre solo el 8 de Diciembre.'; }
+  else { el.textContent='⏰ BINGO CERRADO - 8 Dic 11:59 PM'; document.getElementById('formInicio').style.display='none'; document.getElementById('bloqueoHora').style.display='block'; document.getElementById('tituloBloqueo').textContent='⏰ ¡Bingo Terminado!'; document.getElementById('textoBloqueo').textContent='Estos son los ganadores:'; }
 }
 actualizarCountdown(); setInterval(actualizarCountdown,1000);
 let nombre="", numCartilla=0, marcados={}, pruebas={}, fotos={};
@@ -211,7 +213,7 @@ async function borrarTodo(){
   location.reload();
 }
 document.getElementById('btnStart').onclick = async ()=>{
-  if(estadoConcurso()!=='ABIERTO'){ alert('Solo se puede jugar el 9 de Diciembre'); return; }
+  if(estadoConcurso()!=='ABIERTO'){ alert('Solo se puede jugar el 8 de Diciembre'); return; }
   nombre = document.getElementById('nombre').value.trim();
   if(nombre.length<3){ document.getElementById('msg1').textContent='Escribe tu nombre completo'; return; }
   if(cargarLocal() && nombre.toLowerCase() === (JSON.parse(localStorage.getItem('dia9_progreso')||'{}').nombre||'').toLowerCase()){ mostrarCartilla(); return; }
